@@ -63,4 +63,4 @@ const AI = {
       confidence: bestScore
     };
   }
-};
+}

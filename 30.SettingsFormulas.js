@@ -4,6 +4,12 @@
  * UPDATED: Uses Helper Column AC to determine sign (Positive Savings).
  */
 
+function isSummaryRow(name) {
+  if (!name) return false;
+  const n = String(name).trim().toUpperCase();
+  return ["INCOME","NEED","WANT","SAVINGS","DEBT"].includes(n);
+}
+
 function updateSettingsFormulas() {
   const ss = SpreadsheetApp.getActive();
   const sh = ss.getSheetByName("Settings");
@@ -80,7 +86,7 @@ function updateSettingsFormulas() {
     // 1. Is it a Summary Row? (Check if Name matches known Types)
     // 2. Is it a Savings Type? (Check Column AC)
     
-    const isSummary = `OR(${itemRef}="Income", ${itemRef}="Need", ${itemRef}="Want", ${itemRef}="Savings", ${itemRef}="Debt")`;
+    const isSummary = `ISNUMBER(MATCH(${itemRef},{"Income","Need","Want","Savings","Debt"},0))`;
     const isSavings = `${typeRef}="Savings"`;
 
     const f = `
@@ -94,6 +100,8 @@ function updateSettingsFormulas() {
   }
 
   // 4. Apply Formulas
+  // Clear all formatting in the formula matrix area BEFORE writing new formulas
+  sh.getRange(8, 31, sh.getMaxRows(), headers.length).clearFormat();
   const formulaMatrix = Array(numRows).fill(formulas);
   const targetRange = sh.getRange(8, 31, numRows, formulas.length);
   targetRange.setFormulasR1C1(formulaMatrix);
